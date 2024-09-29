@@ -1,0 +1,26 @@
+services:
+  dns-server:
+    image: ubuntu/bind9
+    volumes:
+      - './bind-volumes/named.conf:/etc/bind/named.conf'
+      - './bind-volumes/records:/var/lib/bind:ro'
+    networks:
+      cyberproject-network:
+        ipv4_address: 172.23.0.53
+    environment:
+      - BIND9_USER=root
+      - TZ=Europe/Paris
+    ports:
+      - '53:53'
+  reverse-proxy:
+    image: nginx
+    ports:
+      - '80:80'
+    networks:
+      cyberproject-network:
+        ipv4_address: 172.23.0.3
+
+
+networks:
+  cyberproject-network:
+    external: true
