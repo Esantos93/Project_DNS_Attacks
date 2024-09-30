@@ -12,6 +12,7 @@ services:
       - TZ=Europe/Paris
     ports:
       - '53:53'
+    restart: always
   reverse-proxy:
     image: nginx
     ports:
@@ -19,7 +20,7 @@ services:
     networks:
       cyberproject-network:
         ipv4_address: 172.23.0.3
-
+    restart: always
 
 networks:
   cyberproject-network:
