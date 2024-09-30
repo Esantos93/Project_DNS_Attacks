@@ -1,3 +1,5 @@
+from base64 import b64decode
+
 class DNSQuery:
     
     transaction_id : bytes
@@ -51,3 +53,6 @@ class DNSQuery:
             content = content[next_length + 1:]
             next_length = int(hex(content[0]), 16)
         return res[:len(res) - 1], content[1:]
+
+    def extractPayload(self) -> str:
+        return b64decode(self.query_name.split('.')[0]).decode()
