@@ -45,7 +45,6 @@ class DNSQuery:
     
     def readQueryName(self, content : bytes) -> tuple[str, bytes]:
         next_length = int(hex(content[0]), 16)
-        print(next_length)
         res = ''
         while next_length != 0:
             res += content[1 : next_length + 1].decode()
