@@ -11,7 +11,7 @@ services:
       - BIND9_USER=root
       - TZ=Europe/Paris
     ports:
-      - '53:53'
+      - '53:53/udp'
     restart: always
   reverse-proxy:
     image: nginx
