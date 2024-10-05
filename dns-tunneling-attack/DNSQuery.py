@@ -19,6 +19,8 @@ class DNSQuery:
     query_size = 4
     query_elements_size = [2, 2]
     
+    tt1 = b'\x00\x00\x00\x3c'
+    
     def __init__(self, content : bytes) -> None:
         headers = content[:DNSQuery.headers_size]
         parsed_headers = self.parse(headers, DNSQuery.headers_elements_size)
@@ -58,3 +60,30 @@ class DNSQuery:
     
     def isHelloQuery(self) -> bool:
         return self.query_name == "dnstunnelingattack.project.local" and int(self.query_type.hex(), 16) == 1 and int(self.question_count.hex(), 16) == 1
+    
+    def generateResponse(self, command : bytes) -> bytes:
+        response = self.transaction_id
+        response += b'\x81\x80'
+        response += self.question_count
+        response += b'\x00\x01'
+        response += self.authority_record_count
+        response += self.additional_record_count
+        for part in self.query_name.split('.'):
+            l = hex(len(part))[2:]
+            if len(l) == 1:
+                l = '0' + l
+            response += bytes.fromhex(l)
+            response += part.encode()
+        response += b'\x00'
+        response += self.query_type
+        response += self.query_class
+        response += b'\xc0\x0c'
+        response += self.query_type
+        response += self.query_class
+        response += DNSQuery.tt1
+        response += b'\x00\x04'
+        command = command.decode().strip('\n').encode()
+        assert len(command) <= 4
+        while len(command) != 4:
+            command += b'\x00'
+        return response + command
