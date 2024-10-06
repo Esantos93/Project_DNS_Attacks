@@ -56,7 +56,9 @@ class DNSQuery:
         return res[:len(res) - 1], content[1:]
 
     def extractPayload(self) -> str:
-        return b64decode(self.query_name.split('.')[0]).decode()
+        splitted_query_name = self.query_name.split('.')
+        encoded_payload = ''.join(splitted_query_name[:len(splitted_query_name) - 3])
+        return b64decode(encoded_payload).decode()
     
     def isHelloQuery(self) -> bool:
         return self.query_name == "dnstunnelingattack.project.local" and int(self.query_type.hex(), 16) == 1 and int(self.question_count.hex(), 16) == 1
