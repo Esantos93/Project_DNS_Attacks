@@ -3,7 +3,6 @@ services:
     image: ubuntu/bind9
     volumes:
       - './bind-volumes/named.conf:/etc/bind/named.conf:ro'
-      #- './bind-volumes/named.conf.options:/etc/bind/named.conf.options'
       - './bind-volumes/records:/var/lib/bind:ro'
     networks:
       cyberproject-network:
