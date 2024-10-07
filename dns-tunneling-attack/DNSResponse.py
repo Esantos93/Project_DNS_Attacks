@@ -67,16 +67,13 @@ class DNSResponse:
         query_type = parsed_content[1]
         query_class = parsed_content[2]
         ttl = parsed_content[3]
-        size = parsed_content[4]
-        assert query_type == b'\x00\x01'
+        size = int.from_bytes(parsed_content[4])
+        assert query_type == b'\x00\x05'
         assert DNSResponse.ttl == ttl
-        assert size == b'\x00\x04'
-        answer_content = answer_content[12:]
-        print("answer_content : ", answer_content)
-        i = 0
-        while answer_content[i] != 0:
-            i = i + 1
-        return answer_content[:i]
+        answer_content, _ = self.readQueryName(answer_content[12:size + 12])
+        splitted_command = answer_content.split('.')
+        encoded_command = ''.join(splitted_command[:len(splitted_command) - 3])
+        return b64decode(encoded_command).decode()
     
     def generateQuery(self) -> bytes:
         query = urandom(2)
