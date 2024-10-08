@@ -47,7 +47,7 @@ So, when a machine from all over the world wants to resolve information about th
 
 This said, when our target asks its resolver about queries conerning the zone `dnstunnelingattack.project.local`, it will reach our malware server.
 
-***Disclaimer: as our domain and our infrastructure are local, the resolver of the target is the DNS server of our domain, also acting as a resolver for this zone. But the attack remains valid in all cases, as soon as the target can query a resolver that can resolve any domain.***
+***Disclaimer: As our domain and infrastructure are local, and because of certain DNS server behaviors that would have forced us to develop a much more complex program to meet its requirements, which concern the network and not cybersecurity, we decided that our client-side malware would contact the malware server responsible for the `dnstunnelingattack.project.local` zone directly, and therefore not go through our domain's DNS server (which is the classic path for DNS resolution). But the attack remains valid in all cases, as soon as the target can contact a resolver that can resolve any domain. In what follows, we continue to explain the attack as if we were in real-life conditions.***
 
 Now, we just have to design the way we will hide data into the DNS queries.
 
