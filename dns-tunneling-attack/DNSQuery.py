@@ -70,7 +70,7 @@ class DNSQuery:
         response += self.question_count
         response += b'\x00\x02'
         response += self.authority_record_count
-        response += self.additional_record_count
+        response += b'\x00\x00'
         for part in self.query_name.split('.'):
             l = hex(len(part))[2:]
             if len(l) == 1:

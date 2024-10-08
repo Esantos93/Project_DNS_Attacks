@@ -20,8 +20,3 @@ r2                        IN  A       172.23.0.2
 ; reverse proxy (nginx)
 @                         IN  A       172.23.0.3
 rp                        IN  CNAME   project.local.
-
-
-; the DNS server responsible for the zone dnstunnelingattack.project.local
-dnstunnelingattack        IN  NS      ns.dnstunnelingattack.project.local. 
-ns.dnstunnelingattack     IN  A       172.23.0.23
