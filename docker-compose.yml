@@ -1,8 +1,8 @@
 services:
-  dns-server:
+  dns-server-main:
     image: ubuntu/bind9
     volumes:
-      - './bind-volumes/named.conf:/etc/bind/named.conf'
+      - './bind-volumes/named.conf:/etc/bind/named.conf:ro'
       - './bind-volumes/records:/var/lib/bind:ro'
     networks:
       cyberproject-network:
@@ -11,7 +11,7 @@ services:
       - BIND9_USER=root
       - TZ=Europe/Paris
     ports:
-      - '53:53'
+      - '5053:53/udp'
     restart: always
   reverse-proxy:
     image: nginx
@@ -21,6 +21,12 @@ services:
       cyberproject-network:
         ipv4_address: 172.23.0.3
     restart: always
+  dns-server-dnstunnelingattack-zone:
+    build: ./dns-tunneling-attack
+    restart: always
+    networks:
+      cyberproject-network:
+        ipv4_address: 172.23.0.23
 
 networks:
   cyberproject-network:
