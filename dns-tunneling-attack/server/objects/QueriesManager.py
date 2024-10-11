@@ -1,6 +1,7 @@
 from objects.Victim import Victim
 from objects.DNSQuery import DNSQuery
 from socket import socket
+import logging
 
 
 class QueriesManager:
@@ -16,6 +17,10 @@ class QueriesManager:
     def start(
         self, listening_host: str = "localhost", listening_port: int = 53
     ) -> None:
+        logging.basicConfig(level=logging.INFO)
+        logging.info(
+            f"Sarting malware server on {listening_host} {listening_port} (UDP)."
+        )
         self.s = socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.s.bind((listening_host, listening_port))
         self.s.listen(QueriesManager.max_victims_number)
