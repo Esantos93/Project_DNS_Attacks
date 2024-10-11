@@ -33,3 +33,11 @@ class QueriesManager:
 
     def close(self) -> None:
         self.s.close()
+
+    def listVictims(self) -> str:
+        return "/n".join(
+            map(
+                lambda vic: f"IP: {vic.ip_adress}, Port: {vic.port}, Username: {vic.username}, Hostname: {vic.hostname}",
+                self.victims.values(),
+            )
+        )
