@@ -13,10 +13,9 @@ try:
     mainthread = Thread(target=queries_manager.start, args=(host, port))
     mainthread.start()
     admin_interface = AdminInterface(admin_interface_host, admin_interface_port, queries_manager)
-    while True:
-        admin_interface_thread = Thread(target=admin_interface.start, args=(host, port))
-        admin_interface_thread.start()
-        admin_interface_thread.join()
+    admin_interface_thread = Thread(target=admin_interface.start, args=(host, port))
+    admin_interface_thread.start()
+    admin_interface_thread.join()
 except KeyboardInterrupt:
     print("Server stoped.")
 
