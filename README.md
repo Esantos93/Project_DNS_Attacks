@@ -3,27 +3,41 @@
 - [Cybersecurity Project - Group 11](#cybersecurity-project---group-11)
   - [Problem statement](#problem-statement)
   - [Reference](#reference)
-  - [Documentation of project](#documentation-of-project)
     - [DNS Tunneling Attack](#dns-tunneling-attack)
+    - [DNS Poisoning](#dns-poisoning)
+    - [DNS Amplification](#dns-amplification)
+  - [Documentation of project](#documentation-of-project)
+    - [DNS Tunneling Attack](#dns-tunneling-attack-1)
       - [Context/Assumption](#contextassumption)
       - [How it works](#how-it-works)
         - [Target to Server (Flavien Forest own contribution)](#target-to-server-flavien-forest-own-contribution)
         - [Server to Target (Flavien Forest own contribution)](#server-to-target-flavien-forest-own-contribution)
         - [Flow overview (Flavien Forest own contribution)](#flow-overview-flavien-forest-own-contribution)
       - [To go further (Flavien Forest own contribution)](#to-go-further-flavien-forest-own-contribution)
-    - [DNS Poisoning](#dns-poisoning)
-    - [DNS Amplification](#dns-amplification)
-  - [Documentation on testing the project](#documentation-on-testing-the-project)
-    - [Installation](#installation)
-    - [DNS Tunneling Attack](#dns-tunneling-attack-1)
     - [DNS Poisoning](#dns-poisoning-1)
     - [DNS Amplification](#dns-amplification-1)
+  - [Documentation on testing the project](#documentation-on-testing-the-project)
+    - [Installation](#installation)
+    - [DNS Tunneling Attack](#dns-tunneling-attack-2)
+    - [DNS Poisoning](#dns-poisoning-2)
+    - [DNS Amplification](#dns-amplification-2)
 
 ## Problem statement
 
 TODO
 
 ## Reference
+
+### DNS Tunneling Attack
+
+- [https://www.paloaltonetworks.com/cyberpedia/what-is-dns-tunneling](https://www.paloaltonetworks.com/cyberpedia/what-is-dns-tunneling)
+- [https://hop.extrahop.com/resources/attacks/dns-tunneling/](https://hop.extrahop.com/resources/attacks/dns-tunneling/)
+
+### DNS Poisoning
+
+TODO
+
+### DNS Amplification
 
 TODO
 
