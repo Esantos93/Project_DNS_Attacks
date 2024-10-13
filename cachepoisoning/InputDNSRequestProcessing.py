@@ -12,10 +12,10 @@ class InputDNSRequestProcessing(Thread):
     dictionnary_dns_entry_ip : dict
     stop_event : Event
 
-    def __init__(self, targets_ip : str, interface : str, dictionnary_dns_entry_ip : dict) -> None:
+    def __init__(self, target_ip : str, interface : str, dictionnary_dns_entry_ip : dict) -> None:
         Thread.__init__(self)
 
-        print("Initialization of InputDNSRequestProcessing module\n")
+        print("Initialization of InputDNSRequestProcessing module")
         
         assert target_ip is not None, "InputDNSRequestProcessing - Targeted IP can't be empty"
         self.target_ip = target_ip.strip()
@@ -24,23 +24,21 @@ class InputDNSRequestProcessing(Thread):
         self.interface = interface.strip()
 
         try:
-            my_ip = netifaces.ifaddresses(interface)[netifaces.AF_INET][0]['addr']
+            self.my_ip = netifaces.ifaddresses(interface)[netifaces.AF_INET][0]['addr']
         except Exception as e:
             print(f"InputDNSRequestProcessing - Own IP fetching problem on interface {interface} : {e}")
 
         
         assert dictionnary_dns_entry_ip is not None, "InputDNSRequestProcessing - No input entry in the dictionnary"
-        self.dictionnary_dns_entry_ip = dictionnary_dns_entry_ip.strip()
+        self.dictionnary_dns_entry_ip = dictionnary_dns_entry_ip
 
         self.stop_event = Event()
 
     def input_dns_packet_request_target_callback(self, packet) -> None:
         if packet.haslayer(DNSQR):
             
-            qrname = packet[DNSQR].qname.decoce('utf-8')
-
-            if qrname in self.dictionnary_dns_entry_ip.keys() and packet[DNS].qr=0:
-                
+            qrname = packet[DNSQR].qname.decode('utf-8')
+            if qrname in self.dictionnary_dns_entry_ip.keys() and packet[DNS].qr == 0:
                 custom_ip = self.dictionnary_dns_entry_ip[qrname]
 
                 response = IP(src = packet[IP].dst, dst = packet[IP].src) / \
@@ -55,7 +53,7 @@ class InputDNSRequestProcessing(Thread):
                 send(response, count = 1, verbose = False)
             
             elif packet[DNS].qr == 0 and packet[IP].src != self.my_ip:
-                
+
                 request = IP(src = self.my_ip, dst = packet[IP].dst)
                 copied_layer = packet.getlayer(UDP)
                 copied_layer[UDP].len = None
@@ -64,12 +62,11 @@ class InputDNSRequestProcessing(Thread):
 
                 send(request, count = 1, verbose = False)
 
-    def stop_sniff(self) -> bool:
+    def stop_sniff(self, packet) -> bool:
         return self.stop_event.isSet()
 
-    def join(self) -> None:
+    def stop(self) -> None:
         self.stop_event.set()
-        super.join()
 
     def run(self) -> None:
-        sniff(filter = f"host {self.target_ip} and port 53", store = 0, prn = input_dns_packet_request_target_callback, stop_filter = stop_sniff)
+        sniff(filter = f"host {self.target_ip} and port 53", store = 0, prn = self.input_dns_packet_request_target_callback, stop_filter = self.stop_sniff)

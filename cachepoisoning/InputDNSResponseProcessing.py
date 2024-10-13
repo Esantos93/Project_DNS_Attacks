@@ -11,10 +11,10 @@ class InputDNSResponseProcessing(Thread):
     target_ip : str
     stop_event : Event
 
-    def __init__(self, targets_ip : str, interface : str) -> None:
+    def __init__(self, target_ip : str, interface : str) -> None:
         Thread.__init__(self)
 
-        print("Initialization of InputDNSResponseProcessing module\n")
+        print("Initialization of InputDNSResponseProcessing module")
         
         assert target_ip is not None, "InputDNSResponseProcessing - Targeted IP can't be empty"
         self.target_ip = target_ip.strip()
@@ -23,15 +23,14 @@ class InputDNSResponseProcessing(Thread):
         self.interface = interface.strip()
 
         try:
-            my_ip = netifaces.ifaddresses(interface)[netifaces.AF_INET][0]['addr']
+            self.my_ip = netifaces.ifaddresses(interface)[netifaces.AF_INET][0]['addr']
         except Exception as e:
             print(f"InputDNSResponseProcessing - Own IP fetching problem on interface {interface} : {e}")
 
         self.stop_event = Event()
     
-    def input_dns_packet_response_target_callback(packet):
+    def input_dns_packet_response_target_callback(self,packet) -> None:
         if packet.haslayer(DNSRR) and packet.haslayer(IP) and packet[IP].dst == self.my_ip:
-
             response = IP(src = packet[IP].src, dst = self.target_ip)
             copied_layer = packet.getlayer(UDP)
             copied_layer[UDP].len = None
@@ -40,12 +39,12 @@ class InputDNSResponseProcessing(Thread):
         
             send(response,count = 1, verbose = False)
 
-    def stop_sniff(self) -> bool:
+    def stop_sniff(self, packet) -> bool:
         return self.stop_event.isSet()
 
-    def join(self) -> None:
+    def stop(self) -> None:
         self.stop_event.set()
-        super.join()
+
 
     def run(self) -> None:
-        sniff(store = 0, prn = input_dns_packet_response_target_callback, stop_filter = stop_sniff)
+        sniff(store = 0, prn = self.input_dns_packet_response_target_callback, stop_filter = self.stop_sniff)
