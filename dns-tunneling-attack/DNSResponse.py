@@ -34,7 +34,7 @@ class DNSResponse:
         self.answer_record_count = parsed_headers[3]
         self.authority_record_count = parsed_headers[4]
         self.additional_record_count = parsed_headers[5]
-        assert int(self.question_count.hex(), 16) == 1 # by now, just take into account query with one question
+        assert int(self.question_count.hex(), 16) == 1 # by now, just take into account query with exactly one question
         self.query_name, content = self.readQueryName(content[DNSResponse.headers_size:])
         parsed_query = self.parse(content[:DNSResponse.query_size], DNSResponse.query_elements_size)
         self.query_type = parsed_query[0]

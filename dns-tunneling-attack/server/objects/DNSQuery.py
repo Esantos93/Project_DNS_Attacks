@@ -34,7 +34,7 @@ class DNSQuery:
         self.additional_record_count = parsed_headers[5]
         assert (
             int(self.question_count.hex(), 16) == 1
-        )  # by now, just take into account query with one question
+        )  # by now, just take into account query with exactly one question
         self.query_name, content = self.readQueryName(content[DNSQuery.headers_size :])
         parsed_query = self.parse(
             content[: DNSQuery.query_size], DNSQuery.query_elements_size
