@@ -21,12 +21,14 @@ services:
       cyberproject-network:
         ipv4_address: 172.23.0.3
     restart: always
-  dns-server-dnstunnelingattack-zone:
-    build: ./dns-tunneling-attack
+  dnstunnelingattack:
+    build: ./dns-tunneling-attack/server
     restart: always
     networks:
       cyberproject-network:
         ipv4_address: 172.23.0.23
+    ports:
+      - '3000:3000'
 
 networks:
   cyberproject-network:
