@@ -10,6 +10,7 @@
         - [Target to Server (Flavien Forest own contribution)](#target-to-server-flavien-forest-own-contribution)
         - [Server to Target (Flavien Forest own contribution)](#server-to-target-flavien-forest-own-contribution)
         - [Flow overview (Flavien Forest own contribution)](#flow-overview-flavien-forest-own-contribution)
+      - [To go further (Flavien Forest own contribution)](#to-go-further-flavien-forest-own-contribution)
   - [Documentation on testing the project](#documentation-on-testing-the-project)
     - [Installation](#installation)
     - [DNS Tunneling Attack](#dns-tunneling-attack-1)
@@ -84,6 +85,18 @@ Here I give an example step-by-step of the flow of this attack:
 - the server get the username, and now the hacker can send arbitrary commands using the same principle
 ... and so on...
 
+#### To go further (Flavien Forest own contribution)
+
+If we do not take into account the detection of the malware execution on the victim, I see right now only one defensive measure that can detect the tunneling attack: DNS packet scanning, for example with IDS/IPS.
+
+This kind of stuff can use AI to detect unusual behavior or requests, or something that is probably not a human legitimate action. But it requires to scan all the DNS packets on the network.
+
+The way I have designed the exfiltration of data, it is very easy to detect it, because of the base64 encoding in the queries. But I have thought of two ways to upgrade this (I assume here that the domain is legitimate, and not something strange like `dnsattack.se`):
+- encrypt the data using, for example, a key stored in the malware. This way, IDS/IPS will probably detect it, but can't explicitly identify what is going on
+- use a map between the most commonly used subdomains and the base64 encoding. If we use this kind of [list](https://github.com/rbsec/dnscan/blob/master/subdomains-10000.txt), we can map each character of the base64 encoding protocol to a well-kown subdomain, and send them one by one, with a delay between the queries. This way, it could potentially be a real human navigating to a website, discovering subdomains. To my opinion, the scanners will have more difficulty detecting the attack, especially if the queries are delayed by many seconds, or at least IPS/IDS would not be able to assert with the same probability that it is an attack. But his kind of trick requires much time.
+
+We could also use additional DNS packet information, but they would potentially be overwritten by the resolver, depending on its configuration, and the problem remains the same, how to hide data ?
+
 ## Documentation on testing the project
 
 ### Installation
@@ -103,9 +116,9 @@ Note : We use static IPs and not the embedded docker DNS, that is why we need to
 ### DNS Tunneling Attack
 
 Once the containers are running, you can open (at least) two terminals:
-- one for connection with the admin interface. You just have to open a TCP connection to the port 3000 of your machine, that is bind to the container. (you can perform `nc localhost 3000`)
+- one for connection with the admin interface. You just have to open a TCP connection to port 3000 of your machine, that is bind to the container. (you can perform `nc localhost 3000`)
 ***Warning: you must close the admin interface with the command `exit`, else the server will crash and you will have to restart it.***
-- one for your victim. Again, as our infrastructure is local, the victim must be able to reach any container of the range in order the attack to work. You can start the malware on your own machine or on another container if you want. To start the malware, just run `python3 malware-client.py`
+- one for your victim. Again, as our infrastructure is local, the victim must be able to reach any container of the range in order for the attack to work. You can start the malware on your own machine or on another container if you want. To start the malware, just run `python3 malware-client.py`
 
 Now, on the admin interface, you can perform the following commands:
 - `list`, to list the connected victims
