@@ -11,9 +11,13 @@
         - [Server to Target (Flavien Forest own contribution)](#server-to-target-flavien-forest-own-contribution)
         - [Flow overview (Flavien Forest own contribution)](#flow-overview-flavien-forest-own-contribution)
       - [To go further (Flavien Forest own contribution)](#to-go-further-flavien-forest-own-contribution)
+    - [DNS Poisoning](#dns-poisoning)
+    - [DNS Amplification](#dns-amplification)
   - [Documentation on testing the project](#documentation-on-testing-the-project)
     - [Installation](#installation)
     - [DNS Tunneling Attack](#dns-tunneling-attack-1)
+    - [DNS Poisoning](#dns-poisoning-1)
+    - [DNS Amplification](#dns-amplification-1)
 
 ## Problem statement
 
@@ -97,6 +101,14 @@ The way I have designed the exfiltration of data, it is very easy to detect it, 
 
 We could also use additional DNS packet information, but they would potentially be overwritten by the resolver, depending on its configuration, and the problem remains the same, how to hide data ?
 
+### DNS Poisoning
+
+TODO
+
+### DNS Amplification
+
+TODO
+
 ## Documentation on testing the project
 
 ### Installation
@@ -124,3 +136,11 @@ Now, on the admin interface, you can perform the following commands:
 - `list`, to list the connected victims
 - `exit`, to close the admin interface (not the server)
 - `connect <IP>`, to start a reverse shell with one of the victims that are connected to the server
+
+### DNS Poisoning
+
+TODO
+
+### DNS Amplification
+
+TODO
