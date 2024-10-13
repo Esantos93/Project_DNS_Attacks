@@ -24,7 +24,7 @@
 
 ## Problem statement
 
-TODO
+The purpose of our project is to explore some DNS attacks to clearly understand them, and thus expose vulnerabilities that must be monitored. The DNS is one of the cornerstones of the Internet. Almost every machine uses a DNS server/resolver, even in local infrastructure or in a deep network. The failure of the DNS will lead to quiet unusable entire networks. It can affect people all over the world, as it happened in [2016 with the DDoS attack against DYN](https://en.wikipedia.org/wiki/DDoS_attacks_on_Dyn). DNS is complex, with a specific hierarchy of servers. Many servers are involved in the resolution of one query, and those servers can be held by hackers, as anyone is able to buy and use a domain on the internet for only a few dollars. That is why it is important to identify how a hacker can use the DNS to perform attacks.
 
 ## Reference
 
