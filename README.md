@@ -7,11 +7,12 @@
     - [DNS Tunneling Attack](#dns-tunneling-attack)
       - [Context/Assumption](#contextassumption)
       - [How it works](#how-it-works)
-        - [Target to Server](#target-to-server)
-        - [Server to Target](#server-to-target)
-        - [Flow overview](#flow-overview)
+        - [Target to Server (Flavien Forest own contribution)](#target-to-server-flavien-forest-own-contribution)
+        - [Server to Target (Flavien Forest own contribution)](#server-to-target-flavien-forest-own-contribution)
+        - [Flow overview (Flavien Forest own contribution)](#flow-overview-flavien-forest-own-contribution)
   - [Documentation on testing the project](#documentation-on-testing-the-project)
     - [Installation](#installation)
+    - [DNS Tunneling Attack](#dns-tunneling-attack-1)
 
 ## Problem statement
 
@@ -34,7 +35,7 @@ In a few words, this attack is very simple. A hacker used DNS protocol to exfilt
 
 #### How it works
 
-The hacker has a DNS server that he controls. For us, this is what we are going to call the [malware server](./dns-tunneling-attack/malware-server.py).
+The hacker has a DNS server that he controls. For us, this is what we are going to call the [malware server](./dns-tunneling-attack/server/main.py).
 
 This one is responsible for a domain (or a zone). In our case, it will be the zone for the subdomain `dnstunnelingattack.project.local`.
 
@@ -54,23 +55,23 @@ Here we describe how we have implemented our basic reverse shell via DNS tunneli
 
 On the server side, we have added what we can call an "admin interface" that the hacker can connect to and execute command on the target.
 
-##### Target to Server
+##### Target to Server (Flavien Forest own contribution)
 
-When the client receives a command, he executes it and encodes the output (error or not) using base64. Then, it sends a DNS query to resolve the IPv4 (query type `A`) of the next hostname: `<base64 of the command's output>.dnstunneling.project.local`. As the DNS protocol requires a limit of characters in the items of the hostname (but not on the number of items), we can split it into blocks: `<base64 output block1>.<base64 output block2>.dnstunneling.project.local`. Again, as the domain name of the query is `project.local`, the query will be sent to our DNS server, that will send it to our malware server because it concerns the zone `dnstunneling.project.local`. Our malware server just has to reform and decode the query to get the output of the command it asked to execute.
+When the client receives a command, he executes it and encodes the output (error or not) using base64. Then, it sends a DNS query to resolve the IPv4 (query type `A`, for an IPv4 entry) of the next hostname: `<base64 of the command's output>.dnstunneling.project.local`. As the DNS protocol requires a limit of characters in the items of the hostname (but not on the number of items), I can split it into blocks: `<base64 output block1>.<base64 output block2>.dnstunneling.project.local`. Again, as the domain name of the query is `project.local`, the query will be sent to our DNS server, that will send it to our malware server because it concerns the zone `dnstunneling.project.local`. Our malware server just has to reform and decode the query to get the output of the command it asked to execute.
 
-##### Server to Target
+##### Server to Target (Flavien Forest own contribution)
 
-Due to firewall, the server is only able to respond to a query asked by the victim. So, when he gets a query, the hacker can send a command in the response to this query. To do so, we have designed a little "trick" to get rid of the limited size of an IPv4 or IPv6 address. Indeed, we wanted to be able to execute any query on the target, regardless of the size of this command. So, we decide to respond to a query by using a CNAME entry (it is basically an alias of an entry). So, as for the [Target to Server](#target-to-server) communication, we encode the command in one (or many) base64 string, and we add it to our zone name : `<base64 of the command>.dnstunneling.project.local`. We then add another response, that is a random IPv4 where this hostname points to (we can have multiple responses in a single DNS response packet). Here is an example :
+Due to firewall, the server is only able to respond to a query asked by the victim. So, when he gets a query, the hacker can send a command in the response to this query. To do so, I have designed a little "trick" to get rid of the limited size of an IPv4 or IPv6 address. Indeed, I wanted to be able to execute any query on the target, regardless of the size of this command. So, I decide to respond to a query by using a CNAME entry (it is basically an alias of an entry). So, as for the [Target to Server](#target-to-server) communication, I encode the command in one (or many) base64 string, and I add it to our zone name : `<base64 of the command>.dnstunneling.project.local`. I then add another response, that is a random IPv4 where this hostname points to (I can have multiple responses in a single DNS response packet). Here is an example :
 
-If the original query is `aGVsbG8=.dnstunneling.poject.local`, the response contains two things :
-- a first response saying that `aGVsbG8=.dnstunneling.poject.local` is a CNAME of `<base64 of the command>.dnstunneling.project.local`
-- a second that is a random IPv4 corresponding to `<base64 of the command>.dnstunneling.project.local` (we need it because the DNS protocol is designed the way that the resolver wants an IP when he gets a CNAME entry as response)
+If the original query is `aG9zdG5hbWU=.dnstunneling.poject.local`, the response contains two things :
+- a first response saying that `aG9zdG5hbWU=.dnstunneling.poject.local` is a CNAME of `<base64 of the command 'aG9zdG5hbWU='='hostname'>.dnstunneling.project.local`
+- a second that is a random IPv4 corresponding to `<base64 of the command>.dnstunneling.project.local` (I need it because the DNS protocol is designed the way that the resolver wants an IP when he gets a CNAME entry as response)
 
 Then, the malware running on the target can simply reform and decode the command that the server wants it to execute.
 
-##### Flow overview
+##### Flow overview (Flavien Forest own contribution)
 
-Here we give an example step-by-step of the flow of this attack:
+Here I give an example step-by-step of the flow of this attack:
 - the hacker starts the malware on the target
 - this target sends a "hello" query to the malware server :
   - it is just a query asking for the IPv4 of the hostname `dnstunneling.poject.local`
@@ -80,7 +81,7 @@ Here we give an example step-by-step of the flow of this attack:
 - the target gets the response, decodes the base64 string, executes the command and forms a query with the response: `<base64 of the output of the hostname command>.dnstunneling.project.local`. The target sends it back to the server.
 - the server decodes the query and obtains the hostname. He now asks for the user that is executing the malware on the target.
 - the client responds with the user
-- the get the username, and now the hacker can send arbitrary commands using the same principle
+- the server get the username, and now the hacker can send arbitrary commands using the same principle
 ... and so on...
 
 ## Documentation on testing the project
@@ -99,3 +100,14 @@ You should now be able to query our DNS server, with `dig project.local @172.23.
 
 Note : We use static IPs and not the embedded docker DNS, that is why we need to first create a network with a specific IP range. If you already have one on your computer using this range, or if you are already using this range, you have to change it, and also change all mentions of IPs in the configuration files.
 
+### DNS Tunneling Attack
+
+Once the containers are running, you can open (at least) two terminals:
+- one for connection with the admin interface. You just have to open a TCP connection to the port 3000 of your machine, that is bind to the container. (you can perform `nc localhost 3000`)
+***Warning: you must close the admin interface with the command `exit`, else the server will crash and you will have to restart it.***
+- one for your victim. Again, as our infrastructure is local, the victim must be able to reach any container of the range in order the attack to work. You can start the malware on your own machine or on another container if you want. To start the malware, just run `python3 malware-client.py`
+
+Now, on the admin interface, you can perform the following commands:
+- `list`, to list the connected victims
+- `exit`, to close the admin interface (not the server)
+- `connect <IP>`, to start a reverse shell with one of the victims that are connected to the server
