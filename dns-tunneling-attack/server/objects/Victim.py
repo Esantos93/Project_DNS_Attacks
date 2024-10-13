@@ -1,6 +1,7 @@
 from objects.DNSQuery import DNSQuery
 from socket import socket
 
+
 class Victim:
 
     ip_adress: str
@@ -19,4 +20,3 @@ class Victim:
     def generateResponse(self, command: bytes) -> bytes:
         assert self.current_dnsquery
         return self.current_dnsquery.generateResponse(command)
-        
