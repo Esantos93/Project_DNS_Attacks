@@ -1,30 +1,27 @@
 # Cybersecurity Project - Group 11
 
 - [Cybersecurity Project - Group 11](#cybersecurity-project---group-11)
-  - [Installation](#installation)
-  - [Attacks](#attacks)
+  - [Problem statement](#problem-statement)
+  - [Reference](#reference)
+  - [Documentation of project](#documentation-of-project)
     - [DNS Tunneling Attack](#dns-tunneling-attack)
       - [Context/Assumption](#contextassumption)
       - [How it works](#how-it-works)
         - [Target to Server](#target-to-server)
         - [Server to Target](#server-to-target)
         - [Flow overview](#flow-overview)
+  - [Documentation on testing the project](#documentation-on-testing-the-project)
+    - [Installation](#installation)
 
-## Installation
+## Problem statement
 
-We use docker to create virtual containers and setup an isolated infrastructure for the purpose of our project.
+TODO
 
-All you have to do is:
-- [install docker](https://docs.docker.com/engine/install/). If you are using Linux, you can use [this script](https://get.docker.com/) to install docker with just one line.
-- run `make` to check if docker is correctly installed and create a virtual network for our project
+## Reference
 
-Now, you can start the infrastructure with `docker compose up`. Add `-d` if you want to detach your terminal.
+TODO
 
-You should now be able to query our DNS server, with `dig project.local @172.23.0.53`. The port `53` is bound, so you can also perform `dig project.local @172.23.0.53`, but you can also add the DNS server in your system and delete the `@` mentioned in the previous command.
-
-Note : We use static IPs and not the embedded docker DNS, that is why we need to first create a network with a specific IP range. If you already have one on your computer using this range, or if you are already using this range, you have to change it, and also change all mentions of IPs in the configuration files.
-
-## Attacks
+## Documentation of project
 
 ### DNS Tunneling Attack
 
@@ -85,3 +82,20 @@ Here we give an example step-by-step of the flow of this attack:
 - the client responds with the user
 - the get the username, and now the hacker can send arbitrary commands using the same principle
 ... and so on...
+
+## Documentation on testing the project
+
+### Installation
+
+We use docker to create virtual containers and setup an isolated infrastructure for the purpose of our project.
+
+All you have to do is:
+- [install docker](https://docs.docker.com/engine/install/). If you are using Linux, you can use [this script](https://get.docker.com/) to install docker with just one line.
+- run `make` to check if docker is correctly installed and create a virtual network for our project
+
+Now, you can start the infrastructure with `docker compose up`. Add `-d` if you want to detach your terminal.
+
+You should now be able to query our DNS server, with `dig project.local @172.23.0.53`. The port `53` is bound, so you can also perform `dig project.local @172.23.0.53`, but you can also add the DNS server in your system and delete the `@` mentioned in the previous command.
+
+Note : We use static IPs and not the embedded docker DNS, that is why we need to first create a network with a specific IP range. If you already have one on your computer using this range, or if you are already using this range, you have to change it, and also change all mentions of IPs in the configuration files.
+
