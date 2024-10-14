@@ -5,4 +5,4 @@ WORKDIR /app
 COPY main.py ./
 COPY server.py ./
 
-CMD ["python3", "./botnet.py"]
+CMD ["python3", "main.py"]
