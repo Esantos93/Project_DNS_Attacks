@@ -87,11 +87,11 @@ Here we describe how we have implemented our basic reverse shell via DNS tunneli
 
 On the server side, we have added what we can call an "admin interface" that the hacker can connect to and execute command on the target.
 
-To see how I have implemented my reverse shell through DNS queries, see [my Own contribution](#flavien-forest)
+To see how I have implemented my reverse shell through DNS queries, check [my Own contribution](#flavien-forest)
 
 ##### Flow overview
 
-Here I give an example step-by-step of the flow of this attack:
+Here I give an example step-by-step of the flow of this attack, check [my Own contribution](#flavien-forest) for details :
 - the hacker starts the malware on the target
 - this target sends a "hello" query to the malware server :
   - it is just a query asking for the IPv4 of the hostname `dnstunneling.poject.local`
