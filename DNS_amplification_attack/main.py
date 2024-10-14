@@ -1,5 +1,5 @@
 from server import Server
 
-server = Server("0.0.0.0", 3000)
+my_server = Server("localhost", 3000, 3001)
 
-server.start_server()
+my_server.start_server()
