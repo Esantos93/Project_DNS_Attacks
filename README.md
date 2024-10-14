@@ -163,7 +163,7 @@ www.google.fr.:192.168.0.130
 Don't forget the root point at the end if not it won't works.
 
 ```sh
-sudo python3 main.py <>
+sudo python3 main.py <target_ip> <network_interface>
 ```
 
 #### How it works
