@@ -117,7 +117,98 @@ We could also use additional DNS packet information, but they would potentially 
 
 ### DNS Poisoning
 
-TODO
+#### Introduction of DNS Spoofing Attack
+
+The DNS Spoofing attack aims to manipulate DNS Records, making them seem valid to the sender of the DNS Request. It is generally used to modifiy a few selected entries, redirecting to a server that the attacker owns. The attacker's server can copy the login page corresponding to the spoofed name entry, and then steals things like credentials. They can stay some time in the cache, producing malicious redirection of the request to the attacked resources during the validity of the entries.
+
+#### Context/Assumption
+
+- We suppose that the attacker (you) is on the same local network (LAN) as its target, can be wifi or ethernet.
+- We suppose that the target and attacker (you) use the same DNS Server served by DHCP.
+
+#### Files and Usage
+
+This attack needs these files in the same directory to work:
+- Spoofer.py
+- InputDNSRequestProcessing.py
+- InputDNSResponseProcessing.py
+- main.py
+- changed_entries.conf
+
+#### Configuration file
+
+To configure which entries you want to redirect to which IP in the configuration file (`changed_entries.conf`), use this format, one per line:
+`<name>:<IP Address>`
+
+So that you can have this for example:
+
+```
+www.noscur.fr.:192.168.0.130
+www.google.fr.:192.168.0.130
+```
+
+Don't forget the root point at the end if not it won't works.
+
+```sh
+sudo python3 main.py <>
+```
+
+#### How it works
+
+
+This DNS Spoofing attack is using three main components (design as Class and use as objects in python):
+
+Spoofer
+InputDNSRequestProcessing
+InputDNSResponseProcessing
+
+##### Spoofer explained
+
+- Inherits from Thread class
+- Sets up a man-in-the-middle attack between the gateway and the targeted system
+- Configures packet forwarding : ```sudo sysctl -w net.ipv4.ip_forward=1```
+- Accepts forwarding of packets in the firewall : ```sudo iptables -A FORWARD -i <interface> -o <interface> -j ACCEPT```
+- Drops packet forwarding from the target to the DNS server(s) : ```sudo iptables -I FORWARD 1 -p udp --dport 53 -d <dns_1_ip> -s <target_ip> -j DROP```
+- Allows the attacker to read all packets between the target and the gateway and filters some packet with firewall
+
+##### InputDNSRequestProcessing explained
+
+
+- Sniffs DNS packets coming from the target system
+- Checks if the DNS query matches entries in the configuration file explained before
+- If matched, crafts a DNS response with the associated modified IP address
+- If not matched, attempts to modify the original packet to use the attacker's IP address
+- Allows the attack to selectively modify DNS responses based on predefined rules
+
+##### InputDNSResponseProcessing explained
+
+
+- Sniffs DNS responses from DNS servers
+- Receives the response to the modified DNS query from InputDNSRequestProcessing
+- Copies the received packet
+- Modifies the destination IP to send it back to the target
+- Allows the attack to forward modified DNS responses back to the victim
+
+##### Flow of the attack
+
+
+1. The Spoofer sets up the man-in-the-middle position.
+2. When the target makes a DNS query, InputDNSRequestProcessing process it and the firewall keep it to go to the DNS Server.
+3a. If the query matches a rule in the config file, a modified response is crafted and sent back and that's it for this request.
+3b. If not matching, the original packet is modified to use the attacker's IP and send it to the DNS server.
+4b. The DNS server responds to the attacker.
+5b. InputDNSResponseProcessing receives this response.
+6b. It copies the packet and changes the destination IP from the attacker's IP to the target one.
+7b. The modified response is sent back to the victim.
+
+
+#### Usage of this attack
+
+This attack can be use for several usages:
+- Voiding requests to a services that we don't want our victim to use
+- Redirecting the victim to a server we own to steal things like facebook credentials when he tries to access facebook.com ...
+
+The probability of stealing credentials is higher because the website won't be suspicious since the link is the good one, during the attack the victim can browse like always so it allows the attacker to wait for the victim to go to one of the configured targeted name.
 
 ### DNS Amplification
 
@@ -153,7 +244,35 @@ Now, on the admin interface, you can perform the following commands:
 
 ### DNS Poisoning
 
-TODO
+#### Network Architecture
+
+LAN Network with at least these 3 systems:
+- Router / Gateway to internet
+- Attacker system
+- Target system
+
+DNS Server(s) can be the same IP as the gateway, another IP in the LAN network or a public IP it doesn't matter as long as DNS requests will go through the gateway.
+
+We tested it by making a hotspot with a phone and connecting on it with 2 computers, one for the attacker and one for the target.
+
+#### Requirements on the attacker system
+
+- `sudo` access to execute the python program
+- python3
+- `iptables`package`
+- `/etc/resolv.conf`` with DNS Server fetch from DHCP
+- Python Third Part Libraries : scapy, netifaces
+- `iproute2` package for `ip a` and `ip route`
+- `sysctl` command
+
+```sh
+pip install scapy
+pip instlal netifaces
+```
+
+#### Requirements on the target system
+
+- Usage of DNS servers provided by DHCP (Need to disable private DNS or static set DNS)
 
 ### DNS Amplification
 
