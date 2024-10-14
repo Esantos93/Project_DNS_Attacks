@@ -1,7 +1,7 @@
 from scapy.all import *
 import socket
 
-server_IP = "localhost"
+server_IP = "172.23.0.122"
 server_port = 3001
 
 def client_bot():
