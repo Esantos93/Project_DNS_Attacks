@@ -34,6 +34,8 @@
       - [Requirements on the attacker system](#requirements-on-the-attacker-system)
       - [Requirements on the target system](#requirements-on-the-target-system)
     - [DNS Amplification](#dns-amplification-2)
+  - [Own contribution](#own-contribution)
+    - [Nathan MOUSSU](#nathan-moussu)
 
 ## Problem statement
 

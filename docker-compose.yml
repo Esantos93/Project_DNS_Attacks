@@ -41,7 +41,7 @@ services:
     build: ./DNS_amplification_attack/botnet
     restart: always
     deploy:
-      replicas: 10
+      replicas: 100
     depends_on:
       - amplification-server
     networks:

