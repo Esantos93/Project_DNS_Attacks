@@ -1,6 +1,6 @@
-# Cybersecurity Project - Group 11
+# Cybersecurity Project - Group 11 : Discovery and Implementation of some DNS attacks
 
-- [Cybersecurity Project - Group 11](#cybersecurity-project---group-11)
+- [Cybersecurity Project - Group 11 : Discovery and Implementation of some DNS attacks](#cybersecurity-project---group-11--discovery-and-implementation-of-some-dns-attacks)
   - [Problem statement](#problem-statement)
   - [Reference](#reference)
     - [DNS Tunneling Attack](#dns-tunneling-attack)
@@ -34,6 +34,8 @@
       - [Requirements on the attacker system](#requirements-on-the-attacker-system)
       - [Requirements on the target system](#requirements-on-the-target-system)
     - [DNS Amplification](#dns-amplification-2)
+  - [Own contribution](#own-contribution)
+    - [Nathan MOUSSU](#nathan-moussu)
 
 ## Problem statement
 
@@ -241,7 +243,9 @@ Now, you can start the infrastructure with `docker compose up`. Add `-d` if you 
 
 You should now be able to query our DNS server, with `dig project.local @172.23.0.53`. The port `53` is bound, so you can also perform `dig project.local @172.23.0.53`, but you can also add the DNS server in your system and delete the `@` mentioned in the previous command.
 
-Note : We use static IPs and not the embedded docker DNS, that is why we need to first create a network with a specific IP range. If you already have one on your computer using this range, or if you are already using this range, you have to change it, and also change all mentions of IPs in the configuration files.
+Notes : 
+- We use static IPs and not the embedded docker DNS, that is why we need to first create a network with a specific IP range. If you already have one on your computer using this range, or if you are already using this range, you have to change it, and also change all mentions of IPs in the configuration files.
+- If you encounter problems while connecting to a container, or the connection between containers, check if your firewall is not blocking it.
 
 ### DNS Tunneling Attack
 
@@ -291,7 +295,13 @@ Since the program needs to be launch with sudo, the python library needs to be i
 
 ### DNS Amplification
 
-TODO
+If you ran `docker compose up`, you have started 40 botnets and the central server for this attack.
+
+You now have to open two terminals:
+- one where you are going start a new container in the same network. It will be the victim. Run `docker run -it --rm --network cyberproject-network alpine:latest /bin/sh` and start a ping to an IP `ping 8.8.8.8`.
+- on the second one, you will have to limit the bandwidth of the victim to limit the number of botnets to use. For this, identify the id of the victims with `docker ps`, and run `docker exec <victim_id> ip addr show`. Now, identify the interface name of the container (not the loopback interface), it should be something like `eth0@if66`, where `if66` is the ID of the interface. Also note the IP of the container. Now, run this command : `sudo tc qdisc add dev <interface_ID> root tbf rate 1mbit burst 32kbit latency 400ms`. Now, you can start the attack using for example `nc localhost 3002`. You can now provide the IP of the victim for the target, `172.23.0.53` as the IP of the DNS server (the local bind server) and `project.local` as the domain name to query.
+
+You will see that the response time of the ping on the victim will normally increase a lot (x100).
 
 ## Own contribution
 ### Nathan MOUSSU
