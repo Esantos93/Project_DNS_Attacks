@@ -11,8 +11,9 @@ def client_bot():
     client_bot_socket.connect(serv_addr)
     client_bot_socket.send("hi\n".encode())
     while True:
-        data, server_adr = client_bot_socket.recvfrom(1024)
+        data, _ = client_bot_socket.recvfrom(1024)
         string_data_splitted = data.decode().split('\n')
+        assert len(string_data_splitted) >= 2
         target_IP = string_data_splitted[0]
         resolver_IP = string_data_splitted[1]
         query = string_data_splitted[2]
