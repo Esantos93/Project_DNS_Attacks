@@ -30,7 +30,7 @@ services:
     ports:
       - '3000:3000'
   amplification-server:
-    build: ./DNS_amplification_atack
+    build: ./DNS_amplification_attack
     restart: always
     networks:
       cyberproject-network:
