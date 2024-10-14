@@ -10,10 +10,7 @@
     - [DNS Tunneling Attack](#dns-tunneling-attack-1)
       - [Context/Assumption](#contextassumption)
       - [How it works](#how-it-works)
-        - [Target to Server (Flavien Forest own contribution)](#target-to-server-flavien-forest-own-contribution)
-        - [Server to Target (Flavien Forest own contribution)](#server-to-target-flavien-forest-own-contribution)
-        - [Flow overview (Flavien Forest own contribution)](#flow-overview-flavien-forest-own-contribution)
-      - [To go further (Flavien Forest own contribution)](#to-go-further-flavien-forest-own-contribution)
+        - [Flow overview](#flow-overview)
     - [DNS Poisoning](#dns-poisoning-1)
       - [Introduction of DNS Spoofing Attack](#introduction-of-dns-spoofing-attack)
       - [Context/Assumption](#contextassumption-1)
@@ -35,6 +32,7 @@
       - [Requirements on the target system](#requirements-on-the-target-system)
     - [DNS Amplification](#dns-amplification-2)
   - [Own contribution](#own-contribution)
+    - [Flavien Forest](#flavien-forest)
     - [Nathan MOUSSU](#nathan-moussu)
 
 ## Problem statement
@@ -89,21 +87,9 @@ Here we describe how we have implemented our basic reverse shell via DNS tunneli
 
 On the server side, we have added what we can call an "admin interface" that the hacker can connect to and execute command on the target.
 
-##### Target to Server (Flavien Forest own contribution)
+To see how I have implemented my reverse shell through DNS queries, see [my Own contribution](#flavien-forest)
 
-When the client receives a command, he executes it and encodes the output (error or not) using base64. Then, it sends a DNS query to resolve the IPv4 (query type `A`, for an IPv4 entry) of the next hostname: `<base64 of the command's output>.dnstunneling.project.local`. As the DNS protocol requires a limit of characters in the items of the hostname (but not on the number of items), I can split it into blocks: `<base64 output block1>.<base64 output block2>.dnstunneling.project.local`. Again, as the domain name of the query is `project.local`, the query will be sent to our DNS server, that will send it to our malware server because it concerns the zone `dnstunneling.project.local`. Our malware server just has to reform and decode the query to get the output of the command it asked to execute.
-
-##### Server to Target (Flavien Forest own contribution)
-
-Due to firewall, the server is only able to respond to a query asked by the victim. So, when he gets a query, the hacker can send a command in the response to this query. To do so, I have designed a little "trick" to get rid of the limited size of an IPv4 or IPv6 address. Indeed, I wanted to be able to execute any query on the target, regardless of the size of this command. So, I decide to respond to a query by using a CNAME entry (it is basically an alias of an entry). So, as for the [Target to Server](#target-to-server) communication, I encode the command in one (or many) base64 string, and I add it to our zone name : `<base64 of the command>.dnstunneling.project.local`. I then add another response, that is a random IPv4 where this hostname points to (I can have multiple responses in a single DNS response packet). Here is an example :
-
-If the original query is `aG9zdG5hbWU=.dnstunneling.poject.local`, the response contains two things :
-- a first response saying that `aG9zdG5hbWU=.dnstunneling.poject.local` is a CNAME of `<base64 of the command 'aG9zdG5hbWU='='hostname'>.dnstunneling.project.local`
-- a second that is a random IPv4 corresponding to `<base64 of the command>.dnstunneling.project.local` (I need it because the DNS protocol is designed the way that the resolver wants an IP when he gets a CNAME entry as response)
-
-Then, the malware running on the target can simply reform and decode the command that the server wants it to execute.
-
-##### Flow overview (Flavien Forest own contribution)
+##### Flow overview
 
 Here I give an example step-by-step of the flow of this attack:
 - the hacker starts the malware on the target
@@ -117,18 +103,6 @@ Here I give an example step-by-step of the flow of this attack:
 - the client responds with the user
 - the server get the username, and now the hacker can send arbitrary commands using the same principle
 ... and so on...
-
-#### To go further (Flavien Forest own contribution)
-
-If we do not take into account the detection of the malware execution on the victim, I see right now only one defensive measure that can detect the tunneling attack: DNS packet scanning, for example with IDS/IPS.
-
-This kind of stuff can use AI to detect unusual behavior or requests, or something that is probably not a human legitimate action. But it requires to scan all the DNS packets on the network.
-
-The way I have designed the exfiltration of data, it is very easy to detect it, because of the base64 encoding in the queries. But I have thought of two ways to upgrade this (I assume here that the domain is legitimate, and not something strange like `dnsattack.se`):
-- encrypt the data using, for example, a key stored in the malware. This way, IDS/IPS will probably detect it, but can't explicitly identify what is going on
-- use a map between the most commonly used subdomains and the base64 encoding. If we use this kind of [list](https://github.com/rbsec/dnscan/blob/master/subdomains-10000.txt), we can map each character of the base64 encoding protocol to a well-kown subdomain, and send them one by one, with a delay between the queries. This way, it could potentially be a real human navigating to a website, discovering subdomains. To my opinion, the scanners will have more difficulty detecting the attack, especially if the queries are delayed by many seconds, or at least IPS/IDS would not be able to assert with the same probability that it is an attack. But his kind of trick requires much time.
-
-We could also use additional DNS packet information, but they would potentially be overwritten by the resolver, depending on its configuration, and the problem remains the same, how to hide data ?
 
 ### DNS Poisoning
 
@@ -304,6 +278,28 @@ You now have to open two terminals:
 You will see that the response time of the ping on the victim will normally increase a lot (x100).
 
 ## Own contribution
+
+### Flavien Forest
+
+I am passionate about networking as well as cybersecurity, so working on DNS attacks was the perfect opportunity for me to bring these two themes together. With Nathan's help, I was able to explain the basics of network needs for the project to the other members of the group.
+
+After quickly deploying a local working environment, I focused on the DNS tunneling attack, that is for me very interesting to bypass firewall. So I decided to implement a reverse shell with this attack. I thus designed a way to embedd data in DNS query, and the idea remains valid for all kind of data extraction, not just for reverse shell. I just wanted to put a little disclaimer: maybe there already exists something similar on the internet, but I have quickly search what was the purposes of this attack and used my knowledge to build my own tool and protocol. I detail here the idea, and after that I say a little word about detection of this attack, and how to go further.
+
+- Communication from the victim to the server: When the client receives a command, he executes it and encodes the output (error or not) using base64 (see next point to understand how it receives the command). Then, it sends a DNS query to its defaut resolver to resolve the IPv4 (query type `A`, for an IPv4 entry) of the next hostname: `<base64 of the command's output>.dnstunneling.project.local`. As the DNS protocol requires a limit of characters in the items of the hostname (but not on the number of items), I can split it into blocks: `<base64 output block1>.<base64 output block2>.dnstunneling.project.local`. Again, as the domain name of the query is `project.local`, the query will be sent to our DNS server, that will send it to our malware server because it concerns the zone `dnstunneling.project.local`. Our malware server just has to reform and decode the query to get the output of the command it asked to execute.
+- Communication from the server to the victim: Due to firewall, the server is only able to respond to a query asked by the victim. So, when he gets a query, the hacker can send a command in the response to this query. To do so, I have designed a little "trick" to get rid of the limited size of an IPv4 or IPv6 address. Indeed, I wanted to be able to execute any query on the target, regardless of the size of this command. So, I decided to respond to a query by using a CNAME entry (it is basically an alias of an entry). So, as for the other sense of communication, I encode the command in one (or many) base64 string, and I add it to our zone name : `<base64 of the command>.dnstunneling.project.local`. I then add another response, that is a random IPv4 where this hostname points to (I can have multiple responses in a single DNS response packet). Then, the malware running on the target can simply reform and decode the command that the server wants it to execute. Here is an example of such a response: if the original query is `aG9zdG5hbWU=.dnstunneling.poject.local`, the response contains two things :
+  - a first response saying that `aG9zdG5hbWU=.dnstunneling.poject.local` is a CNAME of `<base64 of the command 'aG9zdG5hbWU='='hostname'>.dnstunneling.project.local`
+  - a second that is a random IPv4 corresponding to `<base64 of the command>.dnstunneling.project.local` (I need it because the DNS protocol is designed the way that the resolver wants an IP when he gets a CNAME entry as response)
+
+Now a little word about detection. If we do not take into account the detection of the malware execution on the victim, I see right now only one kind of defensive measure that can detect the tunneling attack: DNS packet scanning, for example with IDS/IPS.
+
+This kind of stuff can use AI to detect unusual behavior or requests, or something that is probably not a human legitimate action. But it requires to scan all the DNS packets on the network.
+
+The way I have designed the exfiltration of data, it is very easy to detect it, because of the base64 encoding in the queries. But I have thought of two ways to upgrade this (I assume here that the domain is legitimate, and not something strange like `dnsattack.se`):
+- encrypt the data using, for example, a key stored in the malware. This way, IDS/IPS will probably detect it, but can't explicitly identify what is going on
+- use a map between the most commonly used subdomains and the base64 encoding. If we use this kind of [list](https://github.com/rbsec/dnscan/blob/master/subdomains-10000.txt), we can map each character of the base64 encoding protocol to a well-kown subdomain, and send them one by one, with a delay between the queries. This way, it could potentially be a real human navigating to a website, discovering subdomains. To my opinion, the scanners will have more difficulty detecting the attack, especially if the queries are delayed by many seconds, or at least IPS/IDS would not be able to assert with the same probability that it is an attack. But his kind of trick requires much time.
+
+We could also use additional DNS packet information, but they would potentially be overwritten by the resolver, depending on its configuration, and the problem remains the same, how to hide data ?
+
 ### Nathan MOUSSU
 As someone interested in networking, I delved into various network-related topics, focusing particularly on DNS. During my research, I discovered three significant DNS attacks: Amplification Attack, DNS Poisoning, and Zone Transfer Attack.
 I collaborated with Flavien to explain DNS protocol, DNS Server, and Resolver concepts to two group members who lacked prior knowledge in this area. This initiative aimed to create a foundation for understanding DNS operations within our team.
