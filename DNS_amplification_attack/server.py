@@ -30,7 +30,7 @@ class Server:
         s.listen(1)
         while True:
             soc, _ = s.accept()
-            soc.send("Connection established.\n".encode())
+            soc.send("Connection established. Please, don't close this connection before the end.\n".encode())
 
             soc.send("Write target IP:\n".encode())
             self.target_IP = soc.recv(1024)
