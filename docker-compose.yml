@@ -29,6 +29,14 @@ services:
         ipv4_address: 172.23.0.23
     ports:
       - '3000:3000'
+  amplification-server:
+    build: ./DNS_amplification_atack
+    restart: always
+    networks:
+      cyberproject-network:
+        ipv4_address: 172.23.0.122
+    ports:
+      - '3002:3002'
 
 networks:
   cyberproject-network:
