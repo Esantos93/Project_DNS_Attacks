@@ -266,7 +266,7 @@ LAN Network with at least these 3 systems:
 
 DNS Server(s) can be the same IP as the gateway, another IP in the LAN network or a public IP it doesn't matter as long as DNS requests will go through the gateway.
 
-We tested it by making a hotspot with a phone and connecting on it with 2 computers, one for the attacker and one for the target.
+We tested it by making a hotspot with a phone and connecting on it with 2 computers, one for the attacker and one for the target. For test purposes, we installed nginx locally on the attacker system to redirect the victim on it while using the modified name entry.
 
 #### Requirements on the attacker system
 
@@ -280,8 +280,10 @@ We tested it by making a hotspot with a phone and connecting on it with 2 comput
 
 ```sh
 pip install scapy
-pip instlal netifaces
+pip install netifaces
 ```
+
+Since the program needs to be launch with sudo, the python library needs to be installed as root or in a python virtual environment.
 
 #### Requirements on the target system
 
