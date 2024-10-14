@@ -8,15 +8,15 @@ $TTL 60
                 )
 
 ; the DNS server responsible for the zone project.local
-@      IN  NS      ns.project.local. 
+@                         IN  NS      ns.project.local. 
 
 ; DNS server
-ns     IN  A       172.23.0.53 
+ns                        IN  A       172.23.0.53 
 
 ; routers
-r1     IN  A       172.23.0.1
-r2     IN  A       172.23.0.2
+r1                        IN  A       172.23.0.1
+r2                        IN  A       172.23.0.2
 
 ; reverse proxy (nginx)
-@      IN  A       172.23.0.3
-rp     IN  CNAME   project.local.
+@                         IN  A       172.23.0.3
+rp                        IN  CNAME   project.local.
