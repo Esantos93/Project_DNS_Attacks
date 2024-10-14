@@ -300,6 +300,7 @@ As part of my task, I focused on implementing DNS poisoning. My approach involve
 1.	Birthday Paradox (brute force method)
 2.	Man-in-the-middle technique
 3.	Directly modifying server configurations (as practiced by some countries to restrict access to certain sites)
+
 Initially, I attempted to use the Birthday Paradox method, but my implementation proved too slow to effectively poison even one entry within tens of tries.
 Given the limitations of the Birthday Paradox method, I shifted my focus to the Man-in-the-middle approach. Leveraging my understanding of ARP, I discovered that spamming ARP packets with my MAC Address set to <spoofed_ip> towards a victim's MAC and IP would cause poisoning of the victim's ARP table. This allowed me to intercept traffic between the gateway and target with repeating the operation for both target and gateway.
 To decrease the probability of the user thinking something isn’t right, I enabled IP packet forwarding and added a firewall rule to forward those packets. However, reading queries and answering before DNS servers proved too slow most of the time.
@@ -307,4 +308,5 @@ To overcome the speed limitations, I implemented the following optimizations:
 1.	Added a firewall rule to drop packets in the forward chain originating from the target IP to the DHCP-configured DNS servers.
 2.	Modified the approach to send DNS Requests to the DNS Server, modifying only the MAC source address and IP source address with attacker values.
 3.	Created a program to listen for DNS responses coming with the attacker IP as the destination and then modified the MAC destination address and IP with the target IP so that the target can access all other services or servers behind the untargeted names.
+
 Finally, I developed a configuration file to set up entries with names and corresponding modified IP addresses that will be the poisoned entries. To test the redirection on another server, I installed nginx locally.
