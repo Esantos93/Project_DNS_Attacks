@@ -6,11 +6,13 @@ class Server:
     
     host: str
     port: int
+    botnets: list
     
     def __init__(self, host: str, port: int) -> None:
         self.host = host
         self.port = port
-        botnet_thread = Thread()
+        botnet_thread = Thread(target=self.botnetConn)
+        botnet_thread.start()
     
     def start_server(self):
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
