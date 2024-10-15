@@ -53,7 +53,13 @@ The purpose of our project is to explore some DNS attacks to clearly understand 
 
 ### DNS Poisoning
 
-TODO
+- [Cloudflare Learning] Cloudflare. "DNS Cache Poisoning." Cloudflare Learning, https://www.cloudflare.com/learning/dns/dns-cache-poisoning/. Accessed  15th Sep. 2024.
+
+- [Fortinet Cyber Glossary DNS Poisoning](https://www.fortinet.com/resources/cyberglossary/dns-poisoning) Fortinet "DNS Poisoning" Fortinet Cyber Glossary,  Accessed 17th Sep. 2024.
+
+- [Scapy Documentation](https://scapy.readthedocs.io/) Scapy Project. "Scapy - Python-based Interactive Network Exploration Tool" Scapy Documentation, Accessed multiples time since 25th Sep. 2024.
+
+- [Iptables Manual](https://linux.die.net/man/8/iptables) Linux Die. "iptables manual" Linux Die iptables Manual, Accessed 6th Oct. 2024.
 
 ### DNS Amplification
 
