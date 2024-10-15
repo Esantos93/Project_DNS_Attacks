@@ -22,7 +22,12 @@
         - [InputDNSResponseProcessing explained](#inputdnsresponseprocessing-explained)
         - [Flow of the attack](#flow-of-the-attack)
       - [Usage of this attack](#usage-of-this-attack)
-    - [DNS Amplification](#dns-amplification-1)
+    - [DNS Amplification](#dns-amplification)
+      - [Overview](#overview)
+      - [Context/Assumption](#contextassumption-2)
+      - [How it works](#how-it-works-2)
+      - [Amplification attack flow description](#amplification-attack-flow-description)
+     
   - [Documentation on testing the project](#documentation-on-testing-the-project)
     - [Installation](#installation)
     - [DNS Tunneling Attack](#dns-tunneling-attack-2)
@@ -48,7 +53,13 @@ The purpose of our project is to explore some DNS attacks to clearly understand 
 
 ### DNS Poisoning
 
-TODO
+- [Cloudflare Learning](https://www.cloudflare.com/learning/dns/dns-cache-poisoning/) Cloudflare. "DNS Cache Poisoning." Cloudflare Learning, Accessed  15th Sep. 2024.
+
+- [Fortinet Cyber Glossary DNS Poisoning](https://www.fortinet.com/resources/cyberglossary/dns-poisoning) Fortinet "DNS Poisoning" Fortinet Cyber Glossary,  Accessed 17th Sep. 2024.
+
+- [Scapy Documentation](https://scapy.readthedocs.io/) Scapy Project. "Scapy - Python-based Interactive Network Exploration Tool" Scapy Documentation, Accessed multiples time since 25th Sep. 2024.
+
+- [Iptables Manual](https://linux.die.net/man/8/iptables) Linux Die. "iptables manual" Linux Die iptables Manual, Accessed 6th Oct. 2024.
 
 ### DNS Amplification
 
@@ -183,12 +194,11 @@ InputDNSResponseProcessing
 
 1. The Spoofer sets up the man-in-the-middle position.
 2. When the target makes a DNS query, InputDNSRequestProcessing process it and the firewall keep it to go to the DNS Server.
-3a. If the query matches a rule in the config file, a modified response is crafted and sent back and that's it for this request.
-3b. If not matching, the original packet is modified to use the attacker's IP and send it to the DNS server.
-4b. The DNS server responds to the attacker.
-5b. InputDNSResponseProcessing receives this response.
-6b. It copies the packet and changes the destination IP from the attacker's IP to the target one.
-7b. The modified response is sent back to the victim.
+3. If the query matches a rule in the config file, a modified response is crafted and sent back and that's it for this request. If not matching, the original packet is modified to use the attacker's IP and send it to the DNS server.
+4. The DNS server responds to the attacker. (only if not matching in step 3 we have this step and next ones)
+5. InputDNSResponseProcessing receives this response.
+6. It copies the packet and changes the destination IP from the attacker's IP to the target one.
+7. The modified response is sent back to the victim.
 
 
 #### Usage of this attack
@@ -201,7 +211,32 @@ The probability of stealing credentials is higher because the website won't be s
 
 ### DNS Amplification
 
-TODO
+#### Overview
+
+A DNS amplification attack is a type of Distributed Denial of Service (DDoS) attack that exploits vulnerable DNS servers to overwhelm a target system with traffic. By sending a small request with a spoofed source IP (the victim's IP), an attacker can trigger a significantly larger response from the DNS server, effectively bombarding the target and causing service disruption.
+
+#### Context/Assumption
+
+In this scenario, we assume that the attacker managed to infect with malware a group of hosts which will be referred to as ‘bots’ or ‘botnets’. The attacker has also control over a server that provides instructions to our group of botnets on which target to attack and how to execute the attack. The attack relies on the availability of a DNS resolver within this network that respond to requests with the victim's IP address as the source. For our project we operate within a closed internal network.
+
+#### How It Works
+
+Server Setup: The attacker sets up a server that listens for incoming connections from the attacker himself. This server receives input for the target's IP, the resolver's IP, and the DNS query, and sends this information to the bots. 
+- File: `server.py` handles incoming connections and manages the bots.
+- File: `main.py` initializes the server.
+
+Botnet Simulation: Multiple instances of the botnet are created, with each instance capable of sending DNS queries.
+- File: `botnet.py` simulates the behaviour of the botnets, generating DNS requests based on commands received from the server. Each bot sends 1000 DNS requests to the specified resolver IP for a particular query.
+
+Docker Implementation: The attack is orchestrated using Docker, creating 40 separate instances of the botnet (one per Docker container) and another container for the server.
+
+#### Amplification attack flow description
+
+1.	The attacker starts the server, which once is running waits for incoming connections from the attacker.
+2.	By using a secondary thread created when the server is started, the server listens for each botnet instance to send information to the server about the socket (IP address + port number) on the botnet side that the server should use to transmit the data required for the attack to each bot. 
+3.	The server upon receiving the target IP, resolver IP, and the DNS query from the attacker, sends instructions to each bot to generate a DNS request to the resolver.
+4.	The DNS requests are crafted to elicit large responses, effectively amplifying the traffic sent to the target. The bots send multiple queries to increase the impact.
+
 
 ## Documentation on testing the project
 
