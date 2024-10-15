@@ -39,6 +39,7 @@
   - [Own contribution](#own-contribution)
     - [Flavien Forest](#flavien-forest)
     - [Nathan MOUSSU](#nathan-moussu)
+    - [Eduardo Santos](#eduardo-santos)
 
 ## Problem statement
 
@@ -354,3 +355,14 @@ To overcome the speed limitations, I implemented the following optimizations:
 3.	Created a program to listen for DNS responses coming with the attacker IP as the destination and then modified the MAC destination address and IP with the target IP so that the target can access all other services or servers behind the untargeted names.
 
 Finally, I developed a configuration file to set up entries with names and corresponding modified IP addresses that will be the poisoned entries. To test the redirection on another server, I installed nginx locally.
+
+### Eduardo Santos
+
+In our group, the difference in experience and knowledge levels among members has significantly shaped our learning and collaboration process. Our more experienced colleagues, Nathan and Flavien, have shared their extensive knowledge of IT and networking with Lage and me. Their guidance has helped us to learn how DNS works in general and the specific attacks we focused on: DNS tunnelling, DNS poisoning and especially DNS amplification.
+
+Given the significant knowledge gap, I invested much of my due time (40 hours) into studying not just the attacks themselves, but also the structure and functionality of the DNS system, including its components and how DNS entries are managed. A very rich and powerful source was Chapter 5: The Domain Name System from the publication "Hands on Hacking: Become an expert at next gen penetration testing and purple teaming" by Matthew Hickey with Jennifer Arcuri. This foundational knowledge was crucial for effectively understanding and executing our project objectives. 
+
+In regard to the development of the DNS amplification attack, Lage and I have collaborated in order to develop it. Through this process, I've gained hands-on experience in executing this attack within a controlled internal network environment, where with the help of Flavien regarding Dockers (since none of us had prior knowledge about creating containers) we have designed a botnet and implemented 40 instances of Docker containers that simulated the botnet network behaviour, sending numerous DNS queries to a vulnerable DNS resolver with a spoofed source IP—specifically, the victim's IP address. This technique allowed us to effectively overwhelm our objective it with “malicious” traffic disabling/decreasing its operational capability.
+
+Additionally, Lage and I took our part in creating comprehensive documentation related to our DNS amplification attack, which we uploaded on GitHub. This documentation serves to detail our methodology, findings, and insights, contributing to the overall understanding of DNS attacks within our team.
+
