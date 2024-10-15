@@ -53,7 +53,7 @@ The purpose of our project is to explore some DNS attacks to clearly understand 
 
 ### DNS Poisoning
 
-- [Cloudflare Learning] Cloudflare. "DNS Cache Poisoning." Cloudflare Learning, https://www.cloudflare.com/learning/dns/dns-cache-poisoning/. Accessed  15th Sep. 2024.
+- [Cloudflare Learning](https://www.cloudflare.com/learning/dns/dns-cache-poisoning/) Cloudflare. "DNS Cache Poisoning." Cloudflare Learning, Accessed  15th Sep. 2024.
 
 - [Fortinet Cyber Glossary DNS Poisoning](https://www.fortinet.com/resources/cyberglossary/dns-poisoning) Fortinet "DNS Poisoning" Fortinet Cyber Glossary,  Accessed 17th Sep. 2024.
 
