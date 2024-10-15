@@ -22,7 +22,12 @@
         - [InputDNSResponseProcessing explained](#inputdnsresponseprocessing-explained)
         - [Flow of the attack](#flow-of-the-attack)
       - [Usage of this attack](#usage-of-this-attack)
-    - [DNS Amplification](#dns-amplification-1)
+    - [DNS Amplification](#dns-amplification)
+      - [Overview](#overview)
+      - [Context/Assumption](#contextassumption-2)
+      - [How it works](#how-it-works-2)
+      - [Amplification attack flow description](#amplification-attack-flow-description)
+     
   - [Documentation on testing the project](#documentation-on-testing-the-project)
     - [Installation](#installation)
     - [DNS Tunneling Attack](#dns-tunneling-attack-2)
@@ -201,7 +206,32 @@ The probability of stealing credentials is higher because the website won't be s
 
 ### DNS Amplification
 
-TODO
+#### Overview
+
+A DNS amplification attack is a type of Distributed Denial of Service (DDoS) attack that exploits vulnerable DNS servers to overwhelm a target system with traffic. By sending a small request with a spoofed source IP (the victim's IP), an attacker can trigger a significantly larger response from the DNS server, effectively bombarding the target and causing service disruption.
+
+#### Context/Assumption
+
+In this scenario, we assume that the attacker managed to infect with malware a group of hosts which will be referred to as ‘bots’ or ‘botnets’. The attacker has also control over a server that provides instructions to our group of botnets on which target to attack and how to execute the attack. The attack relies on the availability of a DNS resolver within this network that respond to requests with the victim's IP address as the source. For our project we operate within a closed internal network.
+
+#### How It Works
+
+Server Setup: The attacker sets up a server that listens for incoming connections from the attacker himself. This server receives input for the target's IP, the resolver's IP, and the DNS query, and sends this information to the bots. 
+- File: `server.py` handles incoming connections and manages the bots.
+- File: `main.py` initializes the server.
+
+Botnet Simulation: Multiple instances of the botnet are created, with each instance capable of sending DNS queries.
+- File: `botnet.py` simulates the behaviour of the botnets, generating DNS requests based on commands received from the server. Each bot sends 1000 DNS requests to the specified resolver IP for a particular query.
+
+Docker Implementation: The attack is orchestrated using Docker, creating 40 separate instances of the botnet (one per Docker container) and another container for the server.
+
+#### Amplification attack flow description
+
+1.	The attacker starts the server, which once is running waits for incoming connections from the attacker.
+2.	By using a secondary thread created when the server is started, the server listens for each botnet instance to send information to the server about the socket (IP address + port number) on the botnet side that the server should use to transmit the data required for the attack to each bot. 
+3.	The server upon receiving the target IP, resolver IP, and the DNS query from the attacker, sends instructions to each bot to generate a DNS request to the resolver.
+4.	The DNS requests are crafted to elicit large responses, effectively amplifying the traffic sent to the target. The bots send multiple queries to increase the impact.
+
 
 ## Documentation on testing the project
 
