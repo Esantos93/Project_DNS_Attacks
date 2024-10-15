@@ -58,7 +58,7 @@ TODO
 
 ### DNS Tunneling Attack
 
-In a few words, this attack is very simple. A hacker used DNS protocol to exfiltrate data from a machine. The data is embedded and hidden in the queries of the DNS protocol. Thus, a hacker can bypass some firewall rules.
+In a few words, this attack is very simple. A hacker uses the DNS protocol to exfiltrate data from a machine. The data is embedded and hidden in the queries of the DNS protocol. Thus, a hacker can bypass some firewall rules.
 
 #### Context/Assumption
 
@@ -85,23 +85,23 @@ We can act both on the server side, and also on the client side.
 
 Here we describe how we have implemented our basic reverse shell via DNS tunneling, but the principle can be used to do many things, like exfiltrating files, executed predefined scripts, ...
 
-On the server side, we have added what we can call an "admin interface" that the hacker can connect to and execute command on the target.
+On the server side, we have added what we can call an "admin interface" that the hacker can connect to and execute commands on the target.
 
-To see how I have implemented my reverse shell through DNS queries, check [my Own contribution](#flavien-forest)
+To see how I have implemented my reverse shell through DNS queries, check [my own contribution](#flavien-forest)
 
 ##### Flow overview
 
-Here I give an example step-by-step of the flow of this attack, check [my Own contribution](#flavien-forest) for details :
+Here I give an example step-by-step of the flow of this attack, check [my own contribution](#flavien-forest) for details:
 - the hacker starts the malware on the target
-- this target sends a "hello" query to the malware server :
+- this target sends a "hello" query to the malware server:
   - it is just a query asking for the IPv4 of the hostname `dnstunneling.poject.local`
-- the server identify this "hello" query, and thus detects that a new victim is now connected. He responds and asks to execute the command `hostname` to identify the hostname of the target. Again, two response elements in the DNS response :
+- the server identifies this "hello" query, and thus detects that a new victim is now connected. He responds and asks to execute the command `hostname` to identify the hostname of the target. Again, two response elements in the DNS response:
   - `dnstunneling.poject.local` is a CNAME of `aG9zdG5hbWU=.dnstunneling.poject.local` (base64("hostname") = "aG9zdG5hbWU=")
   - `aG9zdG5hbWU=.dnstunneling.poject.local` has for IPv4 `1.2.3.4`
 - the target gets the response, decodes the base64 string, executes the command and forms a query with the response: `<base64 of the output of the hostname command>.dnstunneling.project.local`. The target sends it back to the server.
 - the server decodes the query and obtains the hostname. He now asks for the user that is executing the malware on the target.
 - the client responds with the user
-- the server get the username, and now the hacker can send arbitrary commands using the same principle
+- the server gets the username, and now the hacker can send arbitrary commands using the same principle
 ... and so on...
 
 ### DNS Poisoning
@@ -215,7 +215,7 @@ All you have to do is:
 
 Now, you can start the infrastructure with `docker compose up`. Add `-d` if you want to detach your terminal.
 
-You should now be able to query our DNS server, with `dig project.local @172.23.0.53`. The port `53` is bound, so you can also perform `dig project.local @172.23.0.53`, but you can also add the DNS server in your system and delete the `@` mentioned in the previous command.
+You should now be able to query our DNS server, with `dig project.local @172.23.0.53`. The port `5053` of your machine is bound on the port `53` of the container, so you can also perform `dig project.local @localhost -p 5053`, but you can also add the DNS server in your system and delete the `@` mentioned in the previous command.
 
 Notes : 
 - We use static IPs and not the embedded docker DNS, that is why we need to first create a network with a specific IP range. If you already have one on your computer using this range, or if you are already using this range, you have to change it, and also change all mentions of IPs in the configuration files.
@@ -224,7 +224,7 @@ Notes :
 ### DNS Tunneling Attack
 
 Once the containers are running, you can open (at least) two terminals:
-- one for connection with the admin interface. You just have to open a TCP connection to port 3000 of your machine, that is bind to the container. (you can perform `nc localhost 3000`)
+- one for connection with the admin interface. You just have to open a TCP connection to port 3000 of your machine, that is bound to the container. (you can perform `nc localhost 3000`)
 ***Warning: you must close the admin interface with the command `exit`, else the server will crash and you will have to restart it.***
 - one for your victim. Again, as our infrastructure is local, the victim must be able to reach any container of the range in order for the attack to work. You can start the malware on your own machine or on another container if you want. To start the malware, just run `python3 malware-client.py`
 
@@ -272,8 +272,8 @@ Since the program needs to be launch with sudo, the python library needs to be i
 If you ran `docker compose up`, you have started 40 botnets and the central server for this attack.
 
 You now have to open two terminals:
-- one where you are going start a new container in the same network. It will be the victim. Run `docker run -it --rm --network cyberproject-network alpine:latest /bin/sh` and start a ping to an IP `ping 8.8.8.8`.
-- on the second one, you will have to limit the bandwidth of the victim to limit the number of botnets to use. For this, identify the id of the victims with `docker ps`, and run `docker exec <victim_id> ip addr show`. Now, identify the interface name of the container (not the loopback interface), it should be something like `eth0@if66`, where `if66` is the ID of the interface. Also note the IP of the container. Now, run this command : `sudo tc qdisc add dev <interface_ID> root tbf rate 1mbit burst 32kbit latency 400ms`. Now, you can start the attack using for example `nc localhost 3002`. You can now provide the IP of the victim for the target, `172.23.0.53` as the IP of the DNS server (the local bind server) and `project.local` as the domain name to query.
+- one where you are going to start a new container in the same network. It will be the victim. Run `docker run -it --rm --network cyberproject-network alpine:latest /bin/sh` and start a ping to an IP `ping 8.8.8.8`.
+- on the second one, you will have to limit the bandwidth of the victim to limit the number of botnets to use. For this, identify the id of the victims with `docker ps`, and run `docker exec <victim_id> ip addr show`. Now, identify the interface name of the container (not the loopback interface), it should be something like `eth0@if66`, where `if66` is the ID of the interface. Also note the IP of the container. Now, run this command: `sudo tc qdisc add dev <interface_ID> root tbf rate 1mbit burst 32kbit latency 400ms`. Now, you can start the attack using for example `nc localhost 3002`. You can now provide the IP of the victim for the target, `172.23.0.53` as the IP of the DNS server (the local bind server) and `project.local` as the domain name to query.
 
 You will see that the response time of the ping on the victim will normally increase a lot (x100).
 
@@ -283,12 +283,12 @@ You will see that the response time of the ping on the victim will normally incr
 
 I am passionate about networking as well as cybersecurity, so working on DNS attacks was the perfect opportunity for me to bring these two themes together. With Nathan's help, I was able to explain the basics of network needs for the project to the other members of the group.
 
-After quickly deploying a local working environment, I focused on the DNS tunneling attack, that is for me very interesting to bypass firewall. So I decided to implement a reverse shell with this attack. I thus designed a way to embedd data in DNS query, and the idea remains valid for all kind of data extraction, not just for reverse shell. I just wanted to put a little disclaimer: maybe there already exists something similar on the internet, but I have quickly search what was the purposes of this attack and used my knowledge to build my own tool and protocol. I detail here the idea, and after that I say a little word about detection of this attack, and how to go further.
+After quickly deploying a local working environment, I focused on the DNS tunneling attack, that is for me very interesting to bypass firewalls. So I decided to implement a reverse shell with this attack. I thus designed a way to embed data in DNS queries, and the idea remains valid for all kinds of data extraction, not just for reverse shell. I just wanted to put a little disclaimer: maybe there already exists something similar on the internet, but I have quickly searched what the purposes of this attack were and used my knowledge to build my own tool and protocol. I detail here the idea, and after that I say a little word about detection of this attack, and how to go further.
 
-- Communication from the victim to the server: When the client receives a command, he executes it and encodes the output (error or not) using base64 (see next point to understand how it receives the command). Then, it sends a DNS query to its defaut resolver to resolve the IPv4 (query type `A`, for an IPv4 entry) of the next hostname: `<base64 of the command's output>.dnstunneling.project.local`. As the DNS protocol requires a limit of characters in the items of the hostname (but not on the number of items), I can split it into blocks: `<base64 output block1>.<base64 output block2>.dnstunneling.project.local`. Again, as the domain name of the query is `project.local`, the query will be sent to our DNS server, that will send it to our malware server because it concerns the zone `dnstunneling.project.local`. Our malware server just has to reform and decode the query to get the output of the command it asked to execute.
-- Communication from the server to the victim: Due to firewall, the server is only able to respond to a query asked by the victim. So, when he gets a query, the hacker can send a command in the response to this query. To do so, I have designed a little "trick" to get rid of the limited size of an IPv4 or IPv6 address. Indeed, I wanted to be able to execute any query on the target, regardless of the size of this command. So, I decided to respond to a query by using a CNAME entry (it is basically an alias of an entry). So, as for the other sense of communication, I encode the command in one (or many) base64 string, and I add it to our zone name : `<base64 of the command>.dnstunneling.project.local`. I then add another response, that is a random IPv4 where this hostname points to (I can have multiple responses in a single DNS response packet). Then, the malware running on the target can simply reform and decode the command that the server wants it to execute. Here is an example of such a response: if the original query is `aG9zdG5hbWU=.dnstunneling.poject.local`, the response contains two things :
+- Communication from the victim to the server: When the client receives a command, he executes it and encodes the output (error or not) using base64 (see next point to understand how it receives the command). Then, it sends a DNS query to its defaut resolver to resolve the IPv4 (query type `A`, for an IPv4 entry) of the next hostname: `<base64 of the command's output>.dnstunneling.project.local`. As the DNS protocol requires a limit of characters in the items of the hostname, I can split it into blocks: `<base64 output block1>.<base64 output block2>.dnstunneling.project.local`. Again, as the domain name of the query is `project.local`, the query will be sent to our DNS server, that will send it to our malware server because it concerns the zone `dnstunneling.project.local`. Our malware server just has to reform and decode the query to get the output of the command it asked to execute.
+- Communication from the server to the victim: Due to the firewall, the server is only able to respond to a query asked by the victim. So, when he gets a query, the hacker can send a command in the response to this query. To do so, I have designed a little "trick" to get rid of the limited size of an IPv4 or IPv6 address. Indeed, I wanted to be able to execute any query on the target, regardless of the size of this command. So, I decided to respond to a query by using a CNAME entry (it is basically an alias of an entry). So, as for the other sense of communication, I encode the command in one (or many) base64 string, and I add it to our zone name: `<base64 of the command>.dnstunneling.project.local`. I then add another response, that is a random IPv4 where this hostname points to (I can have multiple responses in a single DNS response packet). Then, the malware running on the target can simply reform and decode the command that the server wants it to execute. Here is an example of such a response: if the original query is `aG9zdG5hbWU=.dnstunneling.poject.local`, the response contains two things :
   - a first response saying that `aG9zdG5hbWU=.dnstunneling.poject.local` is a CNAME of `<base64 of the command 'aG9zdG5hbWU='='hostname'>.dnstunneling.project.local`
-  - a second that is a random IPv4 corresponding to `<base64 of the command>.dnstunneling.project.local` (I need it because the DNS protocol is designed the way that the resolver wants an IP when he gets a CNAME entry as response)
+  - a second that is a random IPv4 corresponding to `<base64 of the command 'aG9zdG5hbWU='='hostname'>.dnstunneling.project.local` (I need it because the DNS protocol is designed the way that the resolver wants an IP when he gets a CNAME entry as response)
 
 Now a little word about detection. If we do not take into account the detection of the malware execution on the victim, I see right now only one kind of defensive measure that can detect the tunneling attack: DNS packet scanning, for example with IDS/IPS.
 
