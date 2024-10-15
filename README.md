@@ -195,7 +195,7 @@ InputDNSResponseProcessing
 1. The Spoofer sets up the man-in-the-middle position.
 2. When the target makes a DNS query, InputDNSRequestProcessing process it and the firewall keep it to go to the DNS Server.
 3. If the query matches a rule in the config file, a modified response is crafted and sent back and that's it for this request. If not matching, the original packet is modified to use the attacker's IP and send it to the DNS server.
-4. The DNS server responds to the attacker.
+4. The DNS server responds to the attacker. (only if not matching in step 3 we have this step and next ones)
 5. InputDNSResponseProcessing receives this response.
 6. It copies the packet and changes the destination IP from the attacker's IP to the target one.
 7. The modified response is sent back to the victim.
