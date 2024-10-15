@@ -65,7 +65,9 @@ The purpose of our project is to explore some DNS attacks to clearly understand 
 
 ### DNS Amplification
 
-TODO
+- [DNS amplification DDoS attack](https://www.cloudflare.com/en-gb/learning/ddos/dns-amplification-ddos-attack/) Cloudflare. "DNS amplification attack". Accessed 19th Sep. 2024
+- M. Hickey, Hands on Hacking: Chapter 5, Hoboken NJ, USA: John Wiley & Sons, Inc. 2020
+- [Scapy tutorial](https://www.youtube.com/watch?v=EuTAmtMGdNU&t=61s) as well as the rest in his series. danscourses.com, "Scapy and Python Part 1" - Install, Run, Sniff", Accessed 5th Oct. 2024. 
 
 ## Documentation of project
 
