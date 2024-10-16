@@ -60,8 +60,8 @@ class QueriesManager:
                 lambda vic: f"IP: {vic.ip_adress}, Port: {vic.port}, Username: {vic.username}, Hostname: {vic.hostname}",
                 self.victims.values(),
             )
-            + "\n"
         )
+        + "\n"
 
     def adminInterfaceConnection(self, ip: str, hacker_socket: socket) -> None:
         assert ip in self.victims.keys()
