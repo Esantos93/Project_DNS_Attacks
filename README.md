@@ -1,12 +1,47 @@
-# Cybersecurity Project - Group 11 : Discovery and Implementation of some DNS attacks
+# DNS Attacks and Countermeasures
 
-- [Cybersecurity Project - Group 11 : Discovery and Implementation of some DNS attacks](#cybersecurity-project---group-11--discovery-and-implementation-of-some-dns-attacks)
-  - [Problem statement](#problem-statement)
-  - [Reference](#reference)
+> Academic group project completed at KTH Royal Institute of Technology in September-October 2024.
+
+This project explores three DNS-based attack scenarios in controlled environments: DNS tunneling, DNS cache poisoning, and DNS amplification. The repository combines Python implementations, packet manipulation with Scapy, Docker-based network isolation, and a local BIND9 resolver to make the attack flows observable and reproducible for educational analysis.
+
+## Project snapshot
+
+| Area | Implementation |
+| --- | --- |
+| DNS tunneling | A proof-of-concept command channel that embeds data in DNS queries and responses. |
+| DNS poisoning | A man-in-the-middle laboratory scenario that intercepts and selectively modifies DNS traffic. |
+| DNS amplification | A simulated botnet that generates spoofed DNS requests to study amplification and denial-of-service behaviour. |
+| Environment | An isolated Docker network with a local BIND9 resolver, an Nginx service, attack components, and simulated clients. |
+| Technologies | Python, Scapy, sockets, threads, Docker, Docker Compose, BIND9, Nginx, Linux networking, and iptables. |
+
+## My contribution - Eduardo Santos
+
+I co-developed the DNS amplification scenario with Lage Linusson-Hahn. My work included:
+
+- Studying DNS resolution, record management, amplification attacks, source-IP spoofing, and the behaviour of open resolvers.
+- Co-developing the Python control server and simulated bot clients using sockets, threads, and Scapy.
+- Helping containerise and orchestrate a laboratory botnet composed of 40 Docker containers.
+- Executing controlled tests against a deliberately constrained target inside the isolated network and documenting the implementation, attack flow, and observed service degradation.
+- Relating the experiment to defensive controls such as preventing open recursion, applying source-address validation, monitoring abnormal DNS response volumes, and using IDS/IPS rules to identify suspicious DNS traffic.
+
+## Outcome and lessons learned
+
+The laboratory demonstrated how small spoofed DNS queries can generate substantially larger responses and how distributed request generation can degrade a target's availability. It also reinforced the importance of secure resolver configuration, ingress filtering, rate limiting, traffic baselining, and DNS-aware monitoring.
+
+## Safety and maintenance status
+
+This repository documents historical coursework and is not an actively maintained production project. The code was designed only for authorised testing inside an isolated laboratory network. It must not be run against public resolvers, third-party systems, or any environment without explicit permission. Dependency versions and setup instructions reflect the original project submission.
+
+## Detailed technical documentation
+
+The original group documentation is preserved below, including setup instructions, attack descriptions, testing procedures, references, and each member's contribution.
+
+- [Problem statement](#problem-statement)
+- [Reference](#reference)
     - [DNS Tunneling Attack](#dns-tunneling-attack)
     - [DNS Poisoning](#dns-poisoning)
     - [DNS Amplification](#dns-amplification)
-  - [Documentation of project](#documentation-of-project)
+- [Documentation of project](#documentation-of-project)
     - [DNS Tunneling Attack](#dns-tunneling-attack-1)
       - [Context/Assumption](#contextassumption)
       - [How it works](#how-it-works)
@@ -28,7 +63,7 @@
       - [How it works](#how-it-works-2)
       - [Amplification attack flow description](#amplification-attack-flow-description)
      
-  - [Documentation on testing the project](#documentation-on-testing-the-project)
+- [Documentation on testing the project](#documentation-on-testing-the-project)
     - [Installation](#installation)
     - [DNS Tunneling Attack](#dns-tunneling-attack-2)
     - [DNS Poisoning](#dns-poisoning-2)
@@ -36,7 +71,7 @@
       - [Requirements on the attacker system](#requirements-on-the-attacker-system)
       - [Requirements on the target system](#requirements-on-the-target-system)
     - [DNS Amplification](#dns-amplification-2)
-  - [Own contribution](#own-contribution)
+- [Own contribution](#own-contribution)
     - [Flavien Forest](#flavien-forest)
     - [Nathan MOUSSU](#nathan-moussu)
     - [Eduardo Santos](#eduardo-santos)
